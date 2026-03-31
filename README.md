@@ -2,8 +2,6 @@
 
 基于 `@zan_team/x402` SDK 的可运行示例工程，覆盖 Discovery、Credits、JSON-RPC 和一键 Bootstrap 流程。
 
-参考实现思路来自 QuickNode 官方 x402 示例仓库：  
-[quiknode-labs/qn-x402-examples](https://github.com/quiknode-labs/qn-x402-examples)
 
 ## 功能说明
 
@@ -89,8 +87,6 @@ npm run start:jsonrpc
 |---|---|---|
 | `eip155:8453` | Base Mainnet | EVM |
 | `eip155:84532` | Base Sepolia | EVM 测试网 |
-| `eip155:137` | Polygon Mainnet | EVM |
-| `eip155:80002` | Polygon Amoy | EVM 测试网 |
 | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | Solana Mainnet | SVM |
 | `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` | Solana Devnet | SVM 测试网 |
 
