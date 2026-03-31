@@ -1,0 +1,27 @@
+{
+  "name": "zanx402-example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Usage demos for @zan_team/x402 SDK",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/bootstrap.ts",
+    "start:bootstrap": "tsx src/bootstrap.ts",
+    "start:discovery": "tsx src/discovery.ts",
+    "start:credits": "tsx src/credits.ts",
+    "start:jsonrpc": "tsx src/jsonrpc.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zan_team/x402": "file:../zanx402-sdk",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

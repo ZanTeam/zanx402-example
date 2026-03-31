@@ -1,31 +1,100 @@
-## README的意义
+# zanx402-example
 
-README 文件通常是项目的第一个入口点。你应该通过 README 明确地告诉大家，为什么他们应该使用你的项目，以及安装和使用的方法。
+基于 `@zan_team/x402` SDK 的可运行示例工程，覆盖 Discovery、Credits、JSON-RPC 和一键 Bootstrap 流程。
 
-如果在仅仅看文档而不看代码的情况下就可以使用你的项目，该文档就完成了。 这个非常重要，因为这将使项目的文档接口与其内部实现分开，只要接口保持不变，就可以自由更改项目的内部结构。 
+参考实现思路来自 QuickNode 官方 x402 示例仓库：  
+[quiknode-labs/qn-x402-examples](https://github.com/quiknode-labs/qn-x402-examples)
 
-**文档，而不是代码定义了项目的使用方式。**
+## 功能说明
 
-一个规范的README文档能减少用户检索信息的时间。
+- `start:bootstrap`：串行执行健康检查、网络/套餐发现、余额查询、RPC 调用
+- `start:discovery`：查询 `health/providers/networks/bundles/capability`
+- `start:credits`：查询余额、购买额度、查看最近使用记录
+- `start:jsonrpc`：循环调用 `eth_blockNumber` + `eth_gasPrice`
 
-## 标准 README
+## 目录结构
 
-一个标准的README文件应当至少包含以下的内容：
+```text
+src/
+  bootstrap.ts   # 一键演示入口
+  client.ts      # SDK 客户端初始化
+  config.ts      # 环境变量解析与校验
+  discovery.ts   # 网关发现能力示例
+  credits.ts     # 额度管理示例
+  jsonrpc.ts     # JSON-RPC 示例
+```
 
-- 项目背景：说明创建本项目的背景与动机，创建本项目试图解决的问题 
-- 安装方法：说明如何快速上手使用该项目
-- 使用方法：列出本项目能够提供的功能以及使用这些功能的方法
-- 文档：现阶段antcode鼓励用户使用语雀组织项目文档，在README上应当放入项目的语雀文档链接
+## 环境要求
 
-## 附加内容
+- Node.js >= 18
+- 一个可用 EVM 私钥（用于 SIWE 鉴权与支付签名）
+- 可访问的 x402 Gateway（默认 `https://x402.zan.top`）
 
-视项目的实际情况，同样也应该包含以下内容：
+## 快速开始
 
-- 项目特性：说明本项目相较于其他同类项目所具有的特性
-- 兼容环境：说明本项目能够在什么平台上运行
-- 使用示例：展示一些使用本项目的小demo
-- 主要项目负责人：使用“@”标注出本项目的主要负责人，方便项目的用户沟通
-- 参与贡献的方式：规定好其他用户参与本项目并贡献代码的方式
-- 项目的参与者：列出项目主要的参与人
-- 已知用户：列出已经在生产环境中使用了本项目的全部或部分组件的公司或组织
-- 赞助者：列出为本项目提供赞助的用户
+1) 安装依赖
+
+```bash
+npm install
+```
+
+2) 准备环境变量
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env`，至少填入一种链的私钥，并指定支付网络：
+
+```bash
+# EVM 模式
+PRIVATE_KEY=0xYOUR_EVM_PRIVATE_KEY
+PAYMENT_NETWORK=eip155:84532          # Base Sepolia
+
+# 或 Solana 模式（填写后自动使用 SVM 鉴权/支付）
+# SVM_PRIVATE_KEY=YOUR_BASE58_SOLANA_SECRET_KEY
+# PAYMENT_NETWORK=solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1  # Solana Devnet
+```
+
+3) 运行示例
+
+```bash
+npm run start
+```
+
+或分别运行：
+
+```bash
+npm run start:discovery
+npm run start:credits
+npm run start:jsonrpc
+```
+
+## 环境变量
+
+| 变量名 | 默认值 | 说明 |
+|---|---|---|
+| `GATEWAY_URL` | `https://x402.zan.top` | x402 网关地址 |
+| `PRIVATE_KEY` | - | EVM 私钥（0x 前缀 hex），与 `SVM_PRIVATE_KEY` 二选一 |
+| `SVM_PRIVATE_KEY` | - | Solana 私钥（Base58），填写后自动切换 SVM 模式 |
+| `PAYMENT_NETWORK` | _(auto)_ | CAIP-2 支付网络，指定用哪条链结算 USDC（见下表） |
+| `BUNDLE` | `default` | 自动购额使用的套餐（`default/standard/bulk`） |
+| `RPC_ECOSYSTEM` | `eth` | JSON-RPC 生态 |
+| `RPC_NETWORK` | `mainnet` | JSON-RPC 网络 |
+| `JSONRPC_ITERATIONS` | `3` | JSON-RPC 循环次数 |
+
+### 支持的 PAYMENT_NETWORK 值
+
+| CAIP-2 标识 | 链名称 | 备注 |
+|---|---|---|
+| `eip155:8453` | Base Mainnet | EVM |
+| `eip155:84532` | Base Sepolia | EVM 测试网 |
+| `eip155:137` | Polygon Mainnet | EVM |
+| `eip155:80002` | Polygon Amoy | EVM 测试网 |
+| `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | Solana Mainnet | SVM |
+| `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` | Solana Devnet | SVM 测试网 |
+
+## 说明
+
+- 示例默认启用 `autoPayment: true` + `preAuth: true`，便于展示「鉴权 + 自动购额 + 重试」完整链路。
+- 如需切换为 npm 发版包依赖，可把 `package.json` 中 `@zan_team/x402` 改为具体版本号。
